@@ -26,7 +26,8 @@
   const STEP_MS = 420;               // time a pawn takes per square when it moves
   const LAND_PAUSE_MS = 2000;        // pause between landing on a square and showing its card
   const SPICY_SHARE = 0.25;          // share of K/F draws taken from the spicy pool when spicy > 0
-  const LS_GAME = "behave_game_v1", LS_USED = "behave_used_v1", LS_SETTINGS = "behave_settings_v1", LS_BEST = "behave_solo_best_v1";
+  // version 2 keeps its own saved data, so it never mixes with version 1 on the same web address
+  const LS_GAME = "behave2_game", LS_USED = "behave2_used", LS_SETTINGS = "behave2_settings", LS_BEST = "behave2_solo_best";
 
   // ---------- state ----------
   let S = null;          // game state (saved)
@@ -41,7 +42,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   function loadSettings() {
-    const d = { lang: "en", spelling: "UK", spicy: 0, mute: false, experiments: true, betting: true, shuffle: true, timeLimit: 45, countdown: false, countdownSecs: 45,
+    const d = { lang: "en", spelling: "UK", spicy: 0, mute: false, experiments: true, betting: true, shuffle: true, timeLimit: 45, countdown: false, countdownSecs: 45, homeDecks: false,
       players: [{ name: "", pawn: "rat_coat" }, { name: "", pawn: "brain" }, { name: "", pawn: "bell" }, { name: "", pawn: "whoopee" }] };
     try { Object.assign(d, JSON.parse(localStorage.getItem(LS_SETTINGS) || "{}")); } catch (e) {}
     d.experiments = d.experiments === true ? 1 : (+d.experiments || 0); // 0 none, 1 some, 2 lots (older saves stored true/false)
@@ -84,19 +85,55 @@
   function usedSet() { try { return new Set(JSON.parse(localStorage.getItem(LS_USED) || "[]")); } catch (e) { return new Set(); } }
   function markUsed(id) { const u = usedSet(); u.add(id); localStorage.setItem(LS_USED, JSON.stringify([...u])); }
   let forceCard = null; // test hook: id of the next card to draw
+  // ---------- decks ----------
+  const HOME_SHARE = 0.4; // with the home-deck switch on: chance that a card comes from the current player's own decks
+  (function tagDecks() {
+    const of = {};
+    Object.keys(window.DECK_CARDS || {}).forEach((d) => window.DECK_CARDS[d].forEach((id) => { of[id] = d; }));
+    allCards().forEach((c) => { if (of[c.id]) c.deck = of[c.id]; });
+  })();
+  const deckOf = (id) => (window.DECKS || []).find((d) => d.id === id);
+  const deckName = (d) => d.name[settings.lang] || d.name.en;
+  const deckDesc = (d) => d.desc[settings.lang] || d.desc.en;
+  // decks that can be picked: they have cards, and spicy-only decks need the spice setting above zero
+  function availableDecks() {
+    return (window.DECKS || []).filter((d) => (!d.spicyOnly || settings.spicy > 0) &&
+      allCards().some((c) => c.deck === d.id && (c.t === "K" || c.t === "F")));
+  }
+  function deckChip(id, owner) {
+    const d = deckOf(id); if (!d) return "";
+    const pl = owner != null && S.players[owner];
+    return `<span class="deckchip" style="--dc:${d.color}">${d.icon} ${esc(deckName(d))}${pl ? ` · ${esc(pl.name)}` : ""}</span>`;
+  }
   function drawCard(type) {
     if (forceCard) { const f = allCards().find((c) => c.id === forceCard); forceCard = null; if (f) return localize(f); }
     const used = usedSet();
     const inGame = new Set(S.drawn);
-    let useSpicy = settings.spicy > 0 && (type === "K" || type === "F") && Math.random() < SPICY_SHARE;
-    const pool = (spicy) => allCards().filter((c) => c.t === type && !inGame.has(c.id) &&
+    const wantSpicy = settings.spicy > 0 && (type === "K" || type === "F") && Math.random() < SPICY_SHARE;
+    const fits = (c, spicy) => c.t === type && !inGame.has(c.id) &&
       (spicy ? (c.spice || 0) > 0 && c.spice <= settings.spicy : !(c.spice > 0)) &&
-      (type !== "F" || c.fmt !== "player" || S.players.length >= 3));
-    let cands = pool(useSpicy);
-    if (useSpicy && !cands.length) cands = pool(false);
+      (type !== "F" || c.fmt !== "player" || S.players.length >= 3);
+    const inDecks = (ids) => (c) => type === "X" || !S.decks || ids.includes(c.deck);
+    // Knowledge and Know Your Friends cards come from the picked decks: first a deck at random (equal chance),
+    // then a card in it. With the home-deck switch on, the current player's own decks get HOME_SHARE of the draws.
+    let deckIds = S.decks ? S.decks.map((p) => p.deck) : null;
+    if (deckIds && type !== "X") {
+      const has = (d) => allCards().some((c) => c.deck === d && (fits(c, false) || (settings.spicy > 0 && fits(c, true))));
+      deckIds = deckIds.filter(has);
+      if (!deckIds.length) deckIds = S.decks.map((p) => p.deck);
+      const mine = S.decks.filter((p) => p.owner === S.turn && deckIds.includes(p.deck)).map((p) => p.deck);
+      const others = deckIds.filter((d) => !mine.includes(d));
+      let from = deckIds;
+      if (settings.homeDecks && mine.length && others.length) from = Math.random() < HOME_SHARE ? mine : others;
+      deckIds = [from[rand(from.length)]];
+    }
+    const pool = (spicy) => allCards().filter((c) => fits(c, spicy) && inDecks(deckIds || [])(c));
+    let cands = pool(wantSpicy);
+    if (!cands.length) cands = pool(!wantSpicy && settings.spicy > 0); // e.g. a deck that holds only spicy cards
+    if (!cands.length && wantSpicy) cands = pool(false);
     let fresh = cands.filter((c) => !used.has(c.id));
     if (!fresh.length) {
-      // this category is exhausted: forget its history and start again
+      // this deck is exhausted for this card type: forget its history and start again
       const ids = new Set(cands.map((c) => c.id));
       localStorage.setItem(LS_USED, JSON.stringify([...used].filter((id) => !ids.has(id))));
       fresh = cands;
@@ -318,6 +355,7 @@
         ${pawnHtml(pl, 40)}
         <span class="plname">${esc(pl.name)}</span>
         <span class="plpos">${pl.pos}/${N_SQUARES - 1}${S.solo ? ` · ${t("points", { n: pl.stats.points || 0 })}` : ""}</span>
+        ${S.decks ? `<span class="pldecks">${S.decks.filter((p) => p.owner === i).map((p) => { const d = deckOf(p.deck); return d ? `<span title="${esc(deckName(d))}">${d.icon}</span>` : ""; }).join("")}</span>` : ""}
         ${pl.stuck ? `<span class="badge">${t("stuckBadge")}</span>` : ""}
         ${pl.marshmallow ? `<span class="badge">${t("waitingBadge")}</span>` : ""}
       </div>`).join("");
@@ -395,6 +433,8 @@
   // Permanent card number shown in the corner, so players can say "remove card 312".
   function cardNo(card) {
     if (!card || !card.id) return "";
+    const v2 = card.id.match(/^([a-z]{2})(\d{3})$/); // version 2 topic decks: "ge012" shows as "GE 12"
+    if (v2) return v2[1].toUpperCase() + " " + parseInt(v2[2], 10);
     const base = { k: 0, f: 300, x: 500 }[card.id[0]] || 0;
     const n = parseInt(card.id.slice(1), 10);
     if (card.id[0] === "f" && n >= 200) return 200 + n; // spicy Know Your Friends cards: 400+, clear of Faux Pas (500+)
@@ -403,7 +443,9 @@
   function header(type, extra, card) {
     const st = TYPE_STYLE[type], no = cardNo(card);
     const pic = type === "E" && curExp ? `<div class="cardimg"><img src="images/exp/${curExp}.jpg" alt="" onerror="this.parentNode.remove()"></div>` : "";
-    return `<div class="cardhead" style="background:${st.fill}"><span>${st.icon}</span> ${t("type" + type)}${extra ? " · " + extra : ""}${no ? `<span class="cardno">${no}</span>` : ""}</div>` + pic;
+    const pick = card && card.deck && S && S.decks ? S.decks.find((p) => p.deck === card.deck) : null;
+    const chip = card && card.deck ? `<div class="deckrow">${deckChip(card.deck, pick ? pick.owner : null)}</div>` : "";
+    return `<div class="cardhead" style="background:${st.fill}"><span>${st.icon}</span> ${t("type" + type)}${extra ? " · " + extra : ""}${no ? `<span class="cardno">${no}</span>` : ""}</div>` + chip + pic;
   }
   // The question, with a small "i" after each technical term listed for this card in js/glossary.js.
   function qText(c) {
@@ -671,7 +713,8 @@
   }
   setInterval(tickNag, 1000);
   async function takeTurn() {
-    if (busy || !S || S.winner != null) return;
+    if (draftSpinWaiter) { const f = draftSpinWaiter; draftSpinWaiter = null; spinReady(false); f(); return; }
+    if (busy || !S || S.winner != null || (S.draft && !S.draft.done)) return;
     spinReady(false);
     busy = true;
     try {
@@ -1005,6 +1048,7 @@
           <label class="chk"><input type="checkbox" id="optShuf" ${settings.shuffle ? "checked" : ""}> ${t("shuffle")}${info("infoShuffle")}</label>
           <label>${t("timeLimit")} <input type="number" id="optTime" min="0" max="240" value="${settings.timeLimit}">${info("infoTime")}</label>
           <label class="chk"><input type="checkbox" id="optCd" ${settings.countdown ? "checked" : ""}> ${t("countdown")} <input type="number" id="optCdSecs" min="5" max="300" value="${settings.countdownSecs}"> ${t("countdownSecs")}${info("infoCountdown")}</label>
+          <label class="chk"><input type="checkbox" id="optHome" ${settings.homeDecks ? "checked" : ""}> ${t("homeDecks")}${info("infoHomeDecks")}</label>
           <button class="btn ghost small" id="resetDeck">${t("resetDeck")}</button>${info("infoReset")}
         </section>
         <section>
@@ -1045,6 +1089,7 @@
     $("#optTime").onchange = (e) => { settings.timeLimit = Math.max(0, +e.target.value || 0); saveSettings(); };
     $("#optCd").onchange = (e) => { settings.countdown = e.target.checked; saveSettings(); };
     $("#optCdSecs").onchange = (e) => { settings.countdownSecs = Math.min(300, Math.max(5, +e.target.value || 45)); e.target.value = settings.countdownSecs; saveSettings(); };
+    $("#optHome").onchange = (e) => { settings.homeDecks = e.target.checked; saveSettings(); };
     $("#resetDeck").onclick = () => { localStorage.removeItem(LS_USED); };
     $("#startbtn").onclick = startGame;
     const rs = $("#resume"); if (rs) rs.onclick = () => resumeSaved(saved);
@@ -1055,8 +1100,62 @@
       stuck: false, marshmallow: false, skips: 2,
       stats: { kTotal: 0, kRight: 0, betSum: 0, betNet: 0, predTotal: 0, predRight: 0, subjTimes: 0, subjGuessed: 0, faux: 0 }
     }));
-    S = { players: pls, turn: 0, squares: buildSquares(settings.experiments, pls.length === 1), solo: pls.length === 1, spins: 0, startTime: Date.now(), drawn: [], kHistory: [], winner: null, answered: {} };
-    saveGame(); enterGame();
+    S = { players: pls, turn: 0, squares: buildSquares(settings.experiments, pls.length === 1), solo: pls.length === 1, spins: 0, startTime: Date.now(), drawn: [], kHistory: [], winner: null, answered: {},
+      draft: { spins: {}, order: null, picks: [], done: false }, decks: null };
+    saveGame(); enterGame(); runDraft();
+  }
+  // ---------- deck draft ----------
+  // Each player spins once; a number someone already has means spin again. Highest picks first.
+  // Round 1 in that order, round 2 in reverse order. One player alone picks 4 decks.
+  let draftSpinWaiter = null;
+  const waitForSpin = () => new Promise((r) => { draftSpinWaiter = r; spinReady(true); });
+  function draftSummary() {
+    const D = S.draft;
+    const who = D.order || Object.keys(D.spins).map(Number);
+    const rows = who.map((i) => `<li style="--c:${S.players[i].color}"><b>${pname(i)}</b>${S.players.length > 1 ? ` (${D.spins[i]})` : ""} ${D.picks.filter((p) => p.owner === i).map((p) => deckChip(p.deck)).join(" ")}</li>`).join("");
+    return `<div class="cardhead" style="background:#555">🃏 ${t("draftTitle")}</div>${rows ? `<ol class="draftlist">${rows}</ol>` : ""}`;
+  }
+  async function runDraft() {
+    const D = S.draft, n = S.players.length;
+    busy = true;
+    try {
+      if (!D.order) {
+        await ok(`${draftSummary()}<p>${n === 1 ? t("draftIntroSolo") : t("draftIntro")}</p>`);
+        if (n === 1) { D.spins[0] = 0; }
+        for (let i = 0; i < n && n > 1; i++) {
+          while (D.spins[i] == null) {
+            $("#turnlabel").textContent = t("draftSpin", { name: S.players[i].name });
+            await ok(`${draftSummary()}<p>${t("draftSpin", { name: pname(i) })}</p>`);
+            await waitForSpin();
+            const v = await spinWheel(); $("#lastspin").textContent = v;
+            const clash = Object.keys(D.spins).find((k) => D.spins[k] === v);
+            if (clash != null) await ok(`${draftSummary()}<p>${t("draftClash", { name: pname(i), n: v, other: pname(+clash) })}</p>`);
+            else { D.spins[i] = v; saveGame(); await ok(`${draftSummary()}<p>${t("draftSpun", { name: pname(i), n: v })}</p>`); }
+          }
+        }
+        D.order = [...Array(n).keys()].sort((a, b) => D.spins[b] - D.spins[a]);
+        saveGame();
+      }
+      const per = n === 1 ? 4 : 2, seq = [];
+      for (let r = 0; r < per; r++) seq.push(...(r % 2 ? D.order.slice().reverse() : D.order));
+      while (D.picks.length < seq.length) {
+        const who = seq[D.picks.length];
+        const left = availableDecks().filter((d) => !D.picks.some((p) => p.deck === d.id));
+        if (!left.length) break;
+        $("#turnlabel").textContent = t("draftPick", { name: S.players[who].name });
+        const choice = await show(`${draftSummary()}<p>${t("draftPick", { name: pname(who) })}</p>`,
+          left.map((d) => ({ label: `${d.icon} ${esc(deckName(d))}<small>${esc(deckDesc(d))}</small>`, value: d.id, cls: "deckbtn", style: `--dc:${d.color}` })),
+          { btnCls: "deckbtns" });
+        D.picks.push({ deck: choice, owner: who }); saveGame();
+      }
+      const short = D.picks.length < seq.length;
+      D.done = true; S.decks = D.picks.slice();
+      S.startTime = Date.now(); S.pausedMs = 0;
+      saveGame();
+      await ok(`${draftSummary()}<p>${short ? t("draftShort") + " " : ""}${t("draftDone")}</p>`);
+    } finally {
+      busy = false; renderPanel(); spinReady(true);
+    }
   }
   function resumeSaved(saved) {
     try { S = JSON.parse(saved); } catch (e) { S = null; }
@@ -1064,7 +1163,8 @@
     // do not count the time the page was closed against the time limit
     if (S.savedAt) S.pausedMs = (S.pausedMs || 0) + Math.max(0, Date.now() - S.savedAt);
     enterGame();
-    if (S.pending) resumePending(); else flushMoves(true).then(() => { renderPawns(); renderPanel(); });
+    if (S.draft && !S.draft.done) runDraft();
+    else if (S.pending) resumePending(); else flushMoves(true).then(() => { renderPawns(); renderPanel(); });
     return true;
   }
   // Pause and Quit use their own overlay, so they work at any moment, even while a card is open.

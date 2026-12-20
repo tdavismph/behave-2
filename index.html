@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Behave!</title>
+<title>Behave! 2</title>
 <style>
   :root { --ink:#2b2118; --paper:#f7f1e3; --accent:#c0392b; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -110,6 +110,15 @@
   .cardimg.side { float:right; width:min(34%, 290px); margin: 12px 0 8px 18px; } .cardimg.side img { max-height:none; aspect-ratio:4/3; object-fit:cover; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.25); }
   .cardimg.side.art { width:min(28%, 230px); } .cardimg.side.art svg { display:block; width:100%; height:auto; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.18); }
   .cardimg.pawnsart { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; background:#fffaf0; border:2px solid #d9c7a3; border-radius:12px; padding:12px 8px; box-sizing:border-box; }
+  /* version 2: topic decks */
+  .deckrow { margin: 8px 0 0; }
+  .deckchip { display:inline-block; background: var(--dc); color:#fff; border-radius: 999px; padding: 3px 12px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .btns.deckbtns { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .btn.deckbtn { background: var(--dc); color:#fff; text-align:left; line-height:1.25; padding: 12px 14px; margin:0; }
+  .btn.deckbtn small { display:block; font-weight: normal; font-size: 13px; opacity: .9; margin-top: 4px; }
+  .draftlist { margin: 12px 0; padding-left: 26px; } .draftlist li { margin: 6px 0; border-left: 6px solid var(--c); padding-left: 8px; list-style-position: outside; }
+  .draftlist .deckchip { font-size: 13px; margin-left: 4px; }
+  .pldecks { font-size: 18px; margin-left: 4px; letter-spacing: 2px; }
   .modalbox .btns { clear: both; } .modalbox .explain { overflow: hidden; }
   .q { font-size: 24px; line-height: 1.35; margin: 10px 0; }
   .q2 { font-size: 20px; font-weight:bold; }
@@ -179,7 +188,7 @@
   <div id="game" class="hidden">
     <div id="boardwrap"><svg id="board" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div id="side">
-      <div class="brand">Behave!</div>
+      <div class="brand">Behave! 2</div>
       <div id="turnlabel"></div>
       <div id="playerlist"></div>
       <div id="spinner"><svg viewBox="0 0 200 200"><g id="dial"></g><g id="wheel" style="transform-origin: 100px 100px"></g></svg><div id="spintext"></div></div>
@@ -196,6 +205,7 @@
   <script src="js/i18n-es.js?v=202612180932"></script>
   <script src="js/i18n-de.js?v=202612180932"></script>
   <script src="js/i18n-ro.js?v=202612180932"></script>
+  <script src="js/i18n-v2.js?v=202612201000"></script>
   <script src="js/art.js?v=202612180932"></script>
 <script src="js/regions.js?v=202612180932"></script>
   <script>window.MAP_IMAGE = true;</script>
@@ -206,6 +216,8 @@
   <script src="cards/es.js?v=202612180932"></script>
   <script src="cards/de.js?v=202612180932"></script>
   <script src="cards/ro.js?v=202612180932"></script>
-  <script src="js/game.js?v=202612180932"></script>
+  <script src="cards/v2-core.js?v=202612201000"></script>
+  <script src="js/decks.js?v=202612201000"></script>
+  <script src="js/game.js?v=202612201000"></script>
 </body>
 </html>
