@@ -28,6 +28,31 @@ window.DECKS = [
             es: "Atracción, besos, relaciones, investigación sobre sexo",
             de: "Anziehung, Küssen, Beziehungen, Sexforschung",
             ro: "Atracție, sărutat, relații, cercetări despre sex" } }
+  ,
+  { id: "geo", code: "ge", icon: "🌍", color: "#1f7a8c",
+    name: { en: "Geography and Travel", es: "Geografía y viajes", de: "Geografie und Reisen", ro: "Geografie și călătorii" },
+    desc: { en: "Countries, capitals, rivers, mountains, borders", es: "Países, capitales, ríos, montañas, fronteras", de: "Länder, Hauptstädte, Flüsse, Berge, Grenzen", ro: "Țări, capitale, râuri, munți, granițe" } },
+  { id: "health", code: "he", icon: "🩺", color: "#d35454",
+    name: { en: "Health and Medicine", es: "Salud y medicina", de: "Gesundheit und Medizin", ro: "Sănătate și medicină" },
+    desc: { en: "The body, discoveries, doctors, nurses and therapists", es: "El cuerpo, descubrimientos, médicos, enfermeras y terapeutas", de: "Der Körper, Entdeckungen, Ärzte, Pflege und Therapie", ro: "Corpul, descoperiri, medici, asistente și terapeuți" } },
+  { id: "food", code: "fo", icon: "🍲", color: "#c77d1a",
+    name: { en: "Food and Drink", es: "Comida y bebida", de: "Essen und Trinken", ro: "Mâncare și băutură" },
+    desc: { en: "Dishes, ingredients, drinks and where they come from", es: "Platos, ingredientes, bebidas y su origen", de: "Gerichte, Zutaten, Getränke und ihre Herkunft", ro: "Feluri de mâncare, ingrediente, băuturi și originea lor" } },
+  { id: "nature", code: "sc", icon: "🔬", color: "#3a8d3f",
+    name: { en: "Science and Nature", es: "Ciencia y naturaleza", de: "Wissenschaft und Natur", ro: "Știință și natură" },
+    desc: { en: "Animals, plants, space, chemistry, famous scientists", es: "Animales, plantas, el espacio, química, científicos famosos", de: "Tiere, Pflanzen, Weltall, Chemie, berühmte Forschende", ro: "Animale, plante, spațiu, chimie, oameni de știință celebri" } },
+  { id: "lang", code: "la", icon: "🗣", color: "#5b5fc7",
+    name: { en: "Language and Words", es: "Lenguas y palabras", de: "Sprache und Wörter", ro: "Limbi și cuvinte" },
+    desc: { en: "Word origins, false friends, languages of the world", es: "Origen de las palabras, falsos amigos, lenguas del mundo", de: "Wortherkunft, falsche Freunde, Sprachen der Welt", ro: "Originea cuvintelor, prieteni falși, limbile lumii" } },
+  { id: "faith", code: "fa", icon: "🕯", color: "#8a6d3b",
+    name: { en: "Faith, Festivals and Traditions", es: "Fe, fiestas y tradiciones", de: "Glaube, Feste und Bräuche", ro: "Credință, sărbători și tradiții" },
+    desc: { en: "The Bible, church history, holidays and customs", es: "La Biblia, historia de la Iglesia, fiestas y costumbres", de: "Die Bibel, Kirchengeschichte, Feiertage und Bräuche", ro: "Biblia, istoria Bisericii, sărbători și obiceiuri" } },
+  { id: "invent", code: "in", icon: "💡", color: "#e0a100",
+    name: { en: "Inventions and Everyday Things", es: "Inventos y objetos cotidianos", de: "Erfindungen und Alltagsdinge", ro: "Invenții și obiecte de zi cu zi" },
+    desc: { en: "Who invented what, happy accidents, everyday objects", es: "Quién inventó qué, accidentes felices, objetos cotidianos", de: "Wer was erfand, glückliche Zufälle, Alltagsgegenstände", ro: "Cine ce a inventat, accidente fericite, obiecte obișnuite" } },
+  { id: "money", code: "mo", icon: "💶", color: "#2e7d5b",
+    name: { en: "Money and Work", es: "Dinero y trabajo", de: "Geld und Arbeit", ro: "Bani și muncă" },
+    desc: { en: "Currencies, economics, jobs and the workplace", es: "Monedas, economía, empleos y el lugar de trabajo", de: "Währungen, Wirtschaft, Berufe und Arbeitswelt", ro: "Monede, economie, meserii și locul de muncă" } }
 ];
 (function () {
   const r = (pre, list) => list.split(" ").map((n) => pre + n);
