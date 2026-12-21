@@ -443,8 +443,7 @@
   function header(type, extra, card) {
     const st = TYPE_STYLE[type], no = cardNo(card);
     const pic = type === "E" && curExp ? `<div class="cardimg"><img src="images/exp/${curExp}.jpg" alt="" onerror="this.parentNode.remove()"></div>` : "";
-    const pick = card && card.deck && S && S.decks ? S.decks.find((p) => p.deck === card.deck) : null;
-    const chip = card && card.deck ? `<div class="deckrow">${deckChip(card.deck, pick ? pick.owner : null)}</div>` : "";
+    const chip = card && card.deck ? `<div class="deckrow">${deckChip(card.deck, null)}</div>` : "";
     return `<div class="cardhead" style="background:${st.fill}"><span>${st.icon}</span> ${t("type" + type)}${extra ? " · " + extra : ""}${no ? `<span class="cardno">${no}</span>` : ""}</div>` + chip + pic;
   }
   // The question, with a small "i" after each technical term listed for this card in js/glossary.js.
