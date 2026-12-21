@@ -4,7 +4,7 @@
   const add = {
     en: {
       title: "Behave! 2",
-      draftTitle: "Choosing decks",
+      draftTitle: "Choosing decks", draftBack: "Back to setup",
       draftIntro: "Each player spins once to decide the order for choosing topic decks. The highest number chooses first. If you spin a number someone already has, spin again. Then everyone chooses a second deck in reverse order.",
       draftIntroSolo: "Choose 4 topic decks. Cards will come only from these decks.",
       draftSpin: "{name}: tap the spinner to spin for deck order.",
@@ -18,7 +18,7 @@
     },
     es: {
       title: "Behave! 2",
-      draftTitle: "Elección de barajas",
+      draftTitle: "Elección de barajas", draftBack: "Volver a la configuración",
       draftIntro: "Cada jugador gira una vez para decidir el orden de elección de las barajas temáticas. El número más alto elige primero. Si sale un número que ya tiene otra persona, gira otra vez. Después, todos eligen una segunda baraja en orden inverso.",
       draftIntroSolo: "Elige 4 barajas temáticas. Las cartas saldrán solo de estas barajas.",
       draftSpin: "{name}: toca la ruleta para girar y decidir el orden.",
@@ -32,7 +32,7 @@
     },
     de: {
       title: "Behave! 2",
-      draftTitle: "Stapel wählen",
+      draftTitle: "Stapel wählen", draftBack: "Zurück zu den Einstellungen",
       draftIntro: "Jeder dreht einmal, um die Reihenfolge für die Wahl der Themenstapel festzulegen. Die höchste Zahl wählt zuerst. Wer eine Zahl dreht, die schon jemand hat, dreht noch einmal. Danach wählt jeder in umgekehrter Reihenfolge einen zweiten Stapel.",
       draftIntroSolo: "Wähle 4 Themenstapel. Die Karten kommen nur aus diesen Stapeln.",
       draftSpin: "{name}: Tippe auf das Drehrad, um die Reihenfolge zu erdrehen.",
@@ -46,7 +46,7 @@
     },
     ro: {
       title: "Behave! 2",
-      draftTitle: "Alegerea pachetelor",
+      draftTitle: "Alegerea pachetelor", draftBack: "Înapoi la setări",
       draftIntro: "Fiecare jucător învârte o dată pentru a stabili ordinea în care se aleg pachetele tematice. Numărul cel mai mare alege primul. Dacă obții un număr pe care îl are deja altcineva, învârți din nou. Apoi fiecare alege un al doilea pachet, în ordine inversă.",
       draftIntroSolo: "Alege 4 pachete tematice. Cărțile vor veni doar din aceste pachete.",
       draftSpin: "{name}: atinge ruleta ca să învârți pentru ordinea de alegere.",

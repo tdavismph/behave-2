@@ -1115,8 +1115,14 @@
     const D = S.draft;
     const who = D.order || Object.keys(D.spins).map(Number);
     const rows = who.map((i) => `<li style="--c:${S.players[i].color}"><b>${pname(i)}</b>${S.players.length > 1 ? ` (${D.spins[i]})` : ""} ${D.picks.filter((p) => p.owner === i).map((p) => deckChip(p.deck)).join(" ")}</li>`).join("");
-    return `<div class="cardhead" style="background:#555">🃏 ${t("draftTitle")}</div>${rows ? `<ol class="draftlist">${rows}</ol>` : ""}`;
+    return `<div class="cardhead" style="background:#555">🃏 ${t("draftTitle")}<button class="draftback" data-draftquit>← ${t("draftBack")}</button></div>${rows ? `<ol class="draftlist">${rows}</ol>` : ""}`;
   }
+  // "Back to setup" on every deck-choosing screen: drop the half-made game and return to the setup screen,
+  // where the players and options are still filled in (they are kept in the settings).
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest || !e.target.closest("[data-draftquit]")) return;
+    e.stopPropagation(); localStorage.removeItem(LS_GAME); S = null; location.reload();
+  }, true);
   async function runDraft() {
     const D = S.draft, n = S.players.length;
     busy = true;
