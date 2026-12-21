@@ -484,13 +484,16 @@
 
   // ---------- private answers ----------
   // The single entry point for answers others must not see. A phone version would replace this function.
-  async function collectPrivate(playerIdx, questionHtml, options) {
+  // extra (optional): a further private question for the same player, asked before "Answer recorded" so the
+  // tablet is not passed on and then handed straight back.
+  async function collectPrivate(playerIdx, questionHtml, options, extra) {
     await show(`<div class="pass" style="--c:${S.players[playerIdx].color}">${pawnHtml(S.players[playerIdx], 90)}
       <h2>${t("passTo", { name: pname(playerIdx) })}</h2></div>`,
       [{ label: t("imReady", { name: pname(playerIdx) }), value: true, cls: "primary big" }], { cls: "passbox" });
     const opts = settings.shuffle ? shuffle(options) : options;
     const value = await show(`${questionHtml}<p class="note">${t("privateNote")}</p>`,
       opts.map((o) => ({ label: o.label, value: o.value, cls: "private" })), { btnCls: options.length > 4 ? "grid" : "", clock: newClock() });
+    if (extra) await extra();
     setAnswered(playerIdx, true);
     await show(`<div class="pass"><div class="tick">✓</div><h2>${t("recorded")}</h2></div>`,
       [{ label: t("continue"), value: true, cls: "primary" }], { cls: "passbox" });
@@ -846,12 +849,13 @@
         [{ label: t("skipLeft", { n: S.players[subject].skips }), value: "skip", cls: "ghost" }] : []));
     if (go === "skip") { S.players[subject].skips--; renderPanel(); saveGame(); return friendsCard(subject); } // a skip draws a replacement card
     const options = friendOptions(c, subject);
-    const actual = await collectPrivate(subject, qHtml(), options);
     let insight = null;
-    if (mode === "group") {
+    // in group mode the subject also says, still in private, whether the group will predict them correctly
+    const askInsight = mode === "group" ? async () => {
       insight = await show(qHtml(`<p class="q2">${t("selfInsight")}</p><p class="note">${t("privateNote")}</p>`),
         shuffle([{ label: t("yes"), value: true, cls: "private" }, { label: t("no"), value: false, cls: "private" }]), { clock: newClock() });
-    }
+    } : null;
+    const actual = await collectPrivate(subject, qHtml(), options, askInsight);
     const others = S.players.map((p, k) => k).filter((k) => k !== subject);
     const moves = []; const lines = [];
     const sub = S.players[subject]; sub.stats.subjTimes++;
