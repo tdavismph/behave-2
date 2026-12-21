@@ -37,7 +37,7 @@ window.I18N.ro = {
   predictFor: "Prezice răspunsul lui {name}:", selfInsight: "Va ghici grupul corect răspunsul tău?", yes: "Da", no: "Nu",
   revealBtn: "Dezvăluie", actual: "Răspunsul lui {name}", groupGuess: "Predicția grupului", guessOf: "Predicția lui {name}",
   subjectRead: "Cel puțin jumătate din grup a ghicit răspunsul lui {name}: +1 pentru {name}.", subjectBonus: "{name} a fost previzibil pentru unii, dar nu pentru toți: +2.", insightRight: "{name} a prezis corect grupul: +1.",
-  scaleHint: "1 = deloc, 10 = extrem de mult",
+  scaleRule: "Punctaj la cartonașele de la 1 la 10: exact, fiecare care a prezis avansează 3; la 1 distanță, 2; la 2, 1; la 3 sau mai mult, 0.", scaleHint: "1 = deloc, 10 = extrem de mult",
   accept: "Îmi accept soarta", confess: "Mărturisește o poveste adevărată asemănătoare",
   confessVote: "Masa: a fost mărturisirea suficient de jenantă?", approved: "Aprobată (penalizare înjumătățită)", rejected: "Nu destul de jenantă",
   expPick: "Alege alt jucător:",

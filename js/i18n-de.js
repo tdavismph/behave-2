@@ -37,7 +37,7 @@ window.I18N.de = {
   predictFor: "Sag die Antwort von {name} voraus:", selfInsight: "Wird die Gruppe deine Antwort richtig vorhersagen?", yes: "Ja", no: "Nein",
   revealBtn: "Aufdecken", actual: "Antwort von {name}", groupGuess: "Gruppenvorhersage", guessOf: "Vorhersage von {name}",
   subjectRead: "Mindestens die Hälfte der Gruppe hat die Antwort von {name} vorhergesagt: +1 für {name}.", subjectBonus: "{name} war für manche, aber nicht für alle durchschaubar: +2.", insightRight: "{name} hat die Gruppe richtig eingeschätzt: +1.",
-  scaleHint: "1 = gar nicht, 10 = extrem",
+  scaleRule: "Wertung bei 1-bis-10-Karten: genau getroffen, jede vorhersagende Person rückt 3 vor; 1 daneben 2; 2 daneben 1; 3 oder mehr daneben 0.", scaleHint: "1 = gar nicht, 10 = extrem",
   accept: "Ich füge mich meinem Schicksal", confess: "Eine wahre, ähnliche Geschichte gestehen",
   confessVote: "Tisch: War das Geständnis peinlich genug?", approved: "Angenommen (Strafe halbiert)", rejected: "Nicht peinlich genug",
   expPick: "Wähle einen anderen Spieler:",

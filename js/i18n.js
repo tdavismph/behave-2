@@ -88,7 +88,7 @@ window.I18N = {
     guessOf: "{name}'s prediction",
     subjectRead: "At least half the group predicted {name}'s answer: +1 for {name}.", subjectBonus: "{name} was predictable to some but not all: +2.",
     insightRight: "{name} predicted the group correctly: +1.",
-    scaleHint: "1 = not at all, 10 = extremely",
+    scaleRule: "Scoring on 1-10 cards: an exact prediction moves each predictor 3 spaces; 1 off, 2; 2 off, 1; 3 or more off, 0.", scaleHint: "1 = not at all, 10 = extremely",
     // faux pas
     accept: "Accept my fate",
     confess: "Confess a true story like this",

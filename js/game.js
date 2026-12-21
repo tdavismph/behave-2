@@ -887,7 +887,7 @@
     const summary = await applyMoves(moves);
     clearAnswered();
     await ok(header("F", "", c) + `${qText(c)}
-      <div class="reveal"><div class="actual">${t("actual", { name: pname(subject) })}: <b>${labelOf(c, actual)}</b></div>${lines.map((l) => `<div>${l}</div>`).join("")}</div>
+      <div class="reveal"><div class="actual">${t("actual", { name: pname(subject) })}: <b>${labelOf(c, actual)}</b></div>${lines.map((l) => `<div>${l}</div>`).join("")}${c.fmt === "scale" ? `<div class="note">${t("scaleRule")}</div>` : ""}</div>
       <p class="moves">${summary}</p>${researchBlock(c.research, c.src)}`);
   }
 

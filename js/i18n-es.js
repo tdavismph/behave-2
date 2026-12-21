@@ -37,7 +37,7 @@ window.I18N.es = {
   predictFor: "Predice la respuesta de {name}:", selfInsight: "¿Acertará el grupo tu respuesta?", yes: "Sí", no: "No",
   revealBtn: "Revelar", actual: "Respuesta de {name}", groupGuess: "Predicción del grupo", guessOf: "Predicción de {name}",
   subjectRead: "Al menos la mitad del grupo acertó la respuesta de {name}: +1 para {name}.", subjectBonus: "{name} fue predecible para algunos pero no para todos: +2.", insightRight: "{name} predijo bien al grupo: +1.",
-  scaleHint: "1 = nada, 10 = muchísimo",
+  scaleRule: "Puntuación en tarjetas del 1 al 10: acierto exacto, cada persona que predijo avanza 3; a 1 de distancia, 2; a 2, 1; a 3 o más, 0.", scaleHint: "1 = nada, 10 = muchísimo",
   accept: "Acepto mi destino", confess: "Confesar una historia real parecida",
   confessVote: "Mesa: ¿fue la confesión lo bastante vergonzosa?", approved: "Aprobada (penalización a la mitad)", rejected: "No lo bastante vergonzosa",
   expPick: "Elige a otro jugador:",
