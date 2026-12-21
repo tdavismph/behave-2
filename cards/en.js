@@ -186,7 +186,7 @@ window.CARDS = [
 { id:"k062", t:"K", q:"Are there more English words that begin with K, or that have K as the third letter?",
   opts:["K as the third letter","Begin with K","Exactly the same","No words have K third"], a:0,
   exp:"Most people guess 'begin with K'. The availability heuristic: words are easier to recall by their first letter.", src:"Tversky & Kahneman (1973)" },
-{ id:"k063", t:"K", img:true, q:"In a study, people imagined paying $100 for a ski weekend and later $50 for another they expected to enjoy more. Then they noticed both were for the same weekend, and neither ticket could be refunded or sold. Which trip did most choose?",
+{ id:"k063", t:"K", img:true, q:"In a study, each person imagined buying two ski weekends for themselves: one for $100, then one for $50 that they expected to enjoy more. Then they noticed both were for the same weekend, and neither ticket could be refunded or sold. Which trip did most choose?",
   opts:["The $100 trip","The $50 trip","Neither trip","The nearer resort"], a:0,
   exp:"The $100 trip: 54% chose it, even though they expected to enjoy the $50 trip more. All $150 was spent whichever trip they took, so only enjoyment should have counted. This is the sunk cost fallacy (letting money already spent, which cannot be recovered, steer a choice).", src:"Arkes & Blumer (1985)" },
 { id:"k064", t:"K", q:"Simply asking people the day before an election whether they intended to vote changed actual turnout how?",
