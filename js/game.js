@@ -866,6 +866,8 @@
       lines.push(`${t("groupGuess")}: <b>${labelOf(c, guess)}</b>`);
       others.forEach((k) => { moves.push({ i: k, n: pts }); if (pts) S.players[k].stats.predRight++; S.players[k].stats.predTotal++; });
       sub.stats.subjGuessed += pts ? 1 : 0;
+      // the subject is paid when the group reads them correctly, so a false answer costs them (Tom, 21 Dec)
+      if (pts) { moves.push({ i: subject, n: 1 }); lines.push(t("subjectRead", { name: pname(subject) })); }
       if (insight === (pts > 0)) { moves.push({ i: subject, n: 1 }); lines.push(t("insightRight", { name: pname(subject) })); }
     } else {
       let nRight = 0;
@@ -877,7 +879,9 @@
         S.players[k].stats.predTotal++; if (pts) { S.players[k].stats.predRight++; nRight++; }
       }
       sub.stats.subjGuessed += nRight / others.length;
-      if (others.length >= 2 && nRight > 0 && nRight < others.length) { moves.push({ i: subject, n: 2 }); lines.push(t("subjectBonus", { name: pname(subject) })); }
+      // the subject moves 1 when at least half of the others predicted them correctly (replaces the old
+      // "some but not all" bonus, which rewarded false answers)
+      if (nRight * 2 >= others.length) { moves.push({ i: subject, n: 1 }); lines.push(t("subjectRead", { name: pname(subject) })); }
     }
     await show(qHtml(), [{ label: t("revealBtn"), value: true, cls: "primary big" }]);
     const summary = await applyMoves(moves);
