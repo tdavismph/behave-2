@@ -1,6 +1,7 @@
 // Web addresses for the studies cited on the cards, keyed by the reference as written in a card's src field
 // (a src with several references is split on "; "). References without an entry are shown as plain text.
 window.REF_URLS = {
+ "Nash (1950)": "https://doi.org/10.1073/pnas.36.1.48",
  "Freedman & Fraser (1966)": "https://doi.org/10.1037/h0023552",
  "Cialdini et al. (1975)": "https://doi.org/10.1037/h0076284",
  "Tversky & Kahneman (1992)": "https://doi.org/10.1007/bf00122574",
