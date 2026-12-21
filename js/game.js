@@ -608,7 +608,7 @@
   }
   function sndBang(at) { tone(140, at, 0.35, "sine", 0.25, 40); tone(2400, at + 0.05, 0.25, "square", 0.02, 600); }
   function muteLabel() { const b = $("#mutebtn"); if (b) { b.textContent = settings.mute ? "🔇" : "🔊"; b.setAttribute("aria-label", t(settings.mute ? "soundOff" : "soundOn")); b.title = t(settings.mute ? "soundOff" : "soundOn"); } }
-  function toggleMute() { settings.mute = !settings.mute; saveSettings(); if (settings.mute && actx) actx.suspend(); muteLabel(); if (!settings.mute) sndTick(); }
+  function toggleMute() { settings.mute = !settings.mute; saveSettings(); if (settings.mute && actx) actx.suspend(); muteLabel(); const o = $("#optSound"); if (o) o.checked = !settings.mute; if (!settings.mute) sndTick(); }
 
   function fireworks(ms) {
     const old = document.getElementById("fireworks"); if (old) old.remove();
@@ -1048,6 +1048,7 @@
           <label class="chk"><input type="checkbox" id="optShuf" ${settings.shuffle ? "checked" : ""}> ${t("shuffle")}${info("infoShuffle")}</label>
           <label>${t("timeLimit")} <input type="number" id="optTime" min="0" max="240" value="${settings.timeLimit}">${info("infoTime")}</label>
           <label class="chk"><input type="checkbox" id="optCd" ${settings.countdown ? "checked" : ""}> ${t("countdown")} <input type="number" id="optCdSecs" min="5" max="300" value="${settings.countdownSecs}"> ${t("countdownSecs")}${info("infoCountdown")}</label>
+          <label class="chk"><input type="checkbox" id="optSound" ${settings.mute ? "" : "checked"}> ${t("sounds")}${info("infoSounds")}</label>
           <label class="chk"><input type="checkbox" id="optHome" ${settings.homeDecks ? "checked" : ""}> ${t("homeDecks")}${info("infoHomeDecks")}</label>
           <button class="btn ghost small" id="resetDeck">${t("resetDeck")}</button>${info("infoReset")}
         </section>
@@ -1087,6 +1088,7 @@
     $("#optBet").onchange = (e) => { settings.betting = e.target.checked; saveSettings(); };
     $("#optShuf").onchange = (e) => { settings.shuffle = e.target.checked; saveSettings(); };
     $("#optTime").onchange = (e) => { settings.timeLimit = Math.max(0, +e.target.value || 0); saveSettings(); };
+    $("#optSound").onchange = (e) => { if (settings.mute === e.target.checked) toggleMute(); };
     $("#optCd").onchange = (e) => { settings.countdown = e.target.checked; saveSettings(); };
     $("#optCdSecs").onchange = (e) => { settings.countdownSecs = Math.min(300, Math.max(5, +e.target.value || 45)); e.target.value = settings.countdownSecs; saveSettings(); };
     $("#optHome").onchange = (e) => { settings.homeDecks = e.target.checked; saveSettings(); };
