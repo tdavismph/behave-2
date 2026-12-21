@@ -156,8 +156,8 @@
     if (art) return `<div class="cardimg side art">${art}</div>`;
     if (card.t === "F" && S) {
       if (card.fmt === "player" && subject != null) {
-        const others = S.players.map((p, k) => k).filter((k) => k !== subject);
-        return `<div class="cardimg side art pawnsart">${others.map((k) => pawnHtml(S.players[k], others.length > 2 ? 62 : 84)).join("")}</div>`;
+        const cands = playerChoices(card, subject);
+        return `<div class="cardimg side art pawnsart">${cands.map((k) => pawnHtml(S.players[k], cands.length > 2 ? 62 : 84)).join("")}</div>`;
       }
       const fa = (window.CARD_ART_FMT || {})[card.fmt === "scale" ? "scale" : "choice"];
       if (fa && card.fmt !== "player") return `<div class="cardimg side art">${fa}</div>`;
@@ -821,10 +821,12 @@
   }
 
   // ---------- Know Your Friends ----------
+  // "Who here" cards offer every player, the one whose turn it is included (Tom, 21 Dec). A card marked
+  // notSelf ("who would you trust...") leaves that player out, since they cannot sensibly choose themselves.
+  function playerChoices(c, subject) { return S.players.map((p, k) => k).filter((k) => !c.notSelf || k !== subject); }
   function friendOptions(c, subject) {
     if (c.fmt === "scale") return Array.from({ length: 10 }, (_, k) => ({ label: String(k + 1), value: k + 1 }));
-    if (c.fmt === "player") return S.players.map((p, k) => k).filter((k) => k !== subject)
-      .map((k) => ({ label: esc(S.players[k].name), value: k }));
+    if (c.fmt === "player") return playerChoices(c, subject).map((k) => ({ label: esc(S.players[k].name), value: k }));
     return c.opts.map((o, k) => ({ label: esc(o), value: k }));
   }
   function labelOf(c, v) { if (c.fmt === "scale") return String(v); if (c.fmt === "player") return esc(S.players[v].name); return esc(c.opts[v]); }

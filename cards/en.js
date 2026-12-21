@@ -275,7 +275,7 @@ window.CARDS = [
 // ---------------- KNOW YOUR FRIENDS ----------------
 { id:"f001", t:"F", fmt:"scale", q:"How important is it to you that others admire you?" },
 { id:"f002", t:"F", fmt:"choice", q:"Would you rather be loved or respected?", opts:["Loved","Respected"] },
-{ id:"f003", t:"F", fmt:"player", mode:"private", q:"Which person here would you most trust with a secret?" },
+{ id:"f003", t:"F", fmt:"player", notSelf:true, mode:"private", q:"Which person here would you most trust with a secret?" },
 { id:"f004", t:"F", fmt:"choice", img:"f004.png", q:"Everyone at your table gives an answer you believe is wrong. What do you do?",
   opts:["Disagree publicly, straight away","Disagree, but hesitantly","Go along with them","Quietly doubt my own answer"],
   research:"In Asch's experiments, about 75% of people went along with an obviously wrong majority at least once, though most people predict they would not. Conformity dropped sharply when just one other person dissented.", src:"Asch (1951, 1956)" },
