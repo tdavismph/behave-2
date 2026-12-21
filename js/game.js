@@ -447,7 +447,8 @@
     return `<div class="cardhead" style="background:${st.fill}"><span>${st.icon}</span> ${t("type" + type)}${extra ? " · " + extra : ""}${no ? `<span class="cardno">${no}</span>` : ""}</div>` + chip + pic;
   }
   // The question, with a small "i" after each technical term listed for this card in js/glossary.js.
-  function qText(c) {
+  // who (optional): the player answering, shown before the question as "Tom: ..." (Tom's request, Knowledge cards)
+  function qText(c, who) {
     const keys = (window.CARD_GLOSS || {})[c.id] || [], G = window.GLOSSARY || {};
     const q = String(c.q), low = q.toLowerCase(), marks = [], loose = [];
     const btn = (k) => `<span class="info gl" data-gl="${k}" role="button" aria-label="info">i</span>`;
@@ -463,7 +464,7 @@
     marks.forEach((x) => { html += esc(q.slice(from, x.at)) + btn(x.k); from = x.at; });
     html += esc(q.slice(from));
     loose.forEach((k) => { html += ` <span class="glchip">${esc(sp((G[k][settings.lang] || G[k].en).n))}${btn(k)}</span>`; });
-    return `<p class="q">${html}</p>` + (keys.length ? `<div class="infotext glbox hidden"></div>` : "");
+    return `<p class="q">${who != null && S && S.players[who] ? `<b class="qwho" style="color:${S.players[who].color}">${pname(who)}:</b> ` : ""}${html}</p>` + (keys.length ? `<div class="infotext glbox hidden"></div>` : "");
   }
   function glossHtml(k) {
     const e = window.GLOSSARY[k][settings.lang] || window.GLOSSARY[k].en;
@@ -795,7 +796,7 @@
   async function knowledgeCard(i) {
     const c = drawCard("K");
     if (!c) return;
-    const head = header("K", c.spice ? "🌶".repeat(c.spice) : "", c) + cardImg(c) + `${qText(c)}`;
+    const head = header("K", c.spice ? "🌶".repeat(c.spice) : "", c) + cardImg(c) + `${qText(c, i)}`;
     let bet = 0;
     const clock = newClock();
     if (settings.betting) {
@@ -817,7 +818,7 @@
     if (settings.betting) { pl.stats.betSum += bet; pl.stats.betNet += n; }
     S.kHistory.push({ q: c.q, right: right ? [i] : [] });
     const summary = await applyMoves([{ i, n }]);
-    await ok(header("K", "", c) + `${qText(c)}
+    await ok(header("K", "", c) + `${qText(c, i)}
       <p class="verdict ${right ? "good" : "bad"}">${right ? t("correct") : (pick === -1 ? t("timesUp") + " " : "") + t("wrong")} ${t("answerWas", { a: esc(c.opts[c.a]) })}</p>
       <p>${esc(c.exp || "")}</p>${c.src ? `<p class="src">${t("source")}: ${srcHtml(c.src)}</p>` : ""}<p class="moves">${summary}</p>`);
   }
