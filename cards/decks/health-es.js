@@ -30,7 +30,7 @@ Object.assign(window.CARD_TEXT.es, {
 "he029":{"q":"El principio médico «primum non nocere» significa «lo primero, no...» ¿qué?","opts":["hacer daño","equivocarse","operar","demorarse"],"exp":"Se asocia al juramento hipocrático, aunque esas palabras exactas no aparecen en él."},
 "he030":{"q":"¿Qué parte del ojo controla cuánta luz entra?","opts":["El iris","La retina","La córnea","El cristalino"],"exp":"El iris, la parte de color, ensancha o estrecha la pupila."},
 "he031":{"q":"¿Cuál es la frecuencia cardiaca normal en reposo de un adulto?","opts":["De 60 a 100 latidos por minuto","De 30 a 50 latidos por minuto","De 100 a 140 latidos por minuto","De 140 a 180 latidos por minuto"],"exp":"Los deportistas muy entrenados pueden estar muy por debajo de 60."},
-"he032":{"q":"¿Cuál es el órgano interno más grande?","opts":["El hígado","Los pulmones","El cerebro","El corazón"],"exp":"El hígado de un adulto pesa alrededor de 1,5 kg."},
+"he032":{"q":"¿Cuál es el órgano interno más pesado?","opts":["El hígado","Los pulmones","El cerebro","El corazón"],"exp":"El hígado de un adulto pesa alrededor de 1,5 kg."},
 "he033":{"q":"¿Dónde está el fémur?","opts":["En el muslo","En el brazo","En la pierna, bajo la rodilla","En el antebrazo"],"exp":"Es el hueso más largo y fuerte del cuerpo."},
 "he034":{"q":"¿Qué mineral es el más importante para huesos y dientes fuertes?","opts":["El calcio","El hierro","El sodio","El zinc"],"exp":"Alrededor del 99% del calcio del cuerpo está en huesos y dientes."},
 "he035":{"q":"¿Qué trata un podólogo?","opts":["Los pies","A los niños","Los dientes","La piel"],"exp":"Los pediatras tratan a los niños."},

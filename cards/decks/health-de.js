@@ -30,7 +30,7 @@ Object.assign(window.CARD_TEXT.de, {
 "he029":{"q":"Der medizinische Grundsatz »primum non nocere« heißt »zuerst nicht ...« was?","opts":["schaden","irren","operieren","zögern"],"exp":"Er wird oft mit dem Eid des Hippokrates verbunden, steht dort aber nicht wörtlich."},
 "he030":{"q":"Welcher Teil des Auges regelt, wie viel Licht eintritt?","opts":["Die Iris","Die Netzhaut","Die Hornhaut","Die Linse"],"exp":"Die Iris, der farbige Teil, weitet oder verengt die Pupille."},
 "he031":{"q":"Wie hoch ist der normale Ruhepuls bei Erwachsenen?","opts":["60 bis 100 Schläge pro Minute","30 bis 50 Schläge pro Minute","100 bis 140 Schläge pro Minute","140 bis 180 Schläge pro Minute"],"exp":"Sehr gut trainierte Sportler können deutlich unter 60 liegen."},
-"he032":{"q":"Welches ist das größte innere Organ?","opts":["Die Leber","Die Lunge","Das Gehirn","Das Herz"],"exp":"Die Leber eines Erwachsenen wiegt etwa 1,5 kg."},
+"he032":{"q":"Welches ist das schwerste innere Organ?","opts":["Die Leber","Die Lunge","Das Gehirn","Das Herz"],"exp":"Die Leber eines Erwachsenen wiegt etwa 1,5 kg."},
 "he033":{"q":"Wo im Körper liegt der Femur?","opts":["Im Oberschenkel","Im Oberarm","Im Unterschenkel","Im Unterarm"],"exp":"Der Oberschenkelknochen ist der längste und stärkste Knochen des Körpers."},
 "he034":{"q":"Welcher Mineralstoff ist für starke Knochen und Zähne am wichtigsten?","opts":["Kalzium","Eisen","Natrium","Zink"],"exp":"Rund 99% des Kalziums im Körper stecken in Knochen und Zähnen."},
 "he035":{"q":"Was behandelt ein Podologe?","opts":["Füße","Kinder","Zähne","Haut"],"exp":"Kinder behandelt der Kinderarzt (Pädiater)."},

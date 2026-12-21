@@ -30,7 +30,7 @@ Object.assign(window.CARD_TEXT.ro, {
 "he029":{"q":"Principiul medical „primum non nocere” înseamnă „mai întâi, să nu...” ce?","opts":["faci rău","greșești","operezi","întârzii"],"exp":"E adesea legat de jurământul lui Hipocrate, deși aceste cuvinte exacte nu apar în el."},
 "he030":{"q":"Ce parte a ochiului controlează câtă lumină intră?","opts":["Irisul","Retina","Corneea","Cristalinul"],"exp":"Irisul, partea colorată, lărgește sau îngustează pupila."},
 "he031":{"q":"Care este pulsul normal în repaus la un adult?","opts":["60 până la 100 de bătăi pe minut","30 până la 50 de bătăi pe minut","100 până la 140 de bătăi pe minut","140 până la 180 de bătăi pe minut"],"exp":"Sportivii foarte antrenați pot avea mult sub 60."},
-"he032":{"q":"Care este cel mai mare organ intern?","opts":["Ficatul","Plămânii","Creierul","Inima"],"exp":"Ficatul unui adult cântărește circa 1,5 kg."},
+"he032":{"q":"Care este cel mai greu organ intern?","opts":["Ficatul","Plămânii","Creierul","Inima"],"exp":"Ficatul unui adult cântărește circa 1,5 kg."},
 "he033":{"q":"Unde se află femurul?","opts":["În coapsă","În braț","În gambă","În antebraț"],"exp":"Este cel mai lung și mai puternic os din corp."},
 "he034":{"q":"Ce mineral este cel mai important pentru oase și dinți puternici?","opts":["Calciul","Fierul","Sodiul","Zincul"],"exp":"Circa 99% din calciul corpului se află în oase și dinți."},
 "he035":{"q":"Ce tratează un podolog?","opts":["Picioarele","Copiii","Dinții","Pielea"],"exp":"Copiii sunt tratați de pediatri."},
