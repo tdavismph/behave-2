@@ -516,6 +516,11 @@
   async function applyMoves(moves) {
     const lines = [];
     S.moveQueue = S.moveQueue || [];
+    // one entry per player: a player paid twice on one card (e.g. read correctly +1 and self-insight +1)
+    // is shown and moved once, by the total
+    const merged = [];
+    moves.forEach((mv) => { const m = merged.find((x) => x.i === mv.i); if (m) m.n += mv.n; else merged.push({ i: mv.i, n: mv.n }); });
+    moves = merged;
     for (const mv of moves) {
       if (!mv.n) continue;
       S.moveQueue.push({ i: mv.i, n: mv.n });
