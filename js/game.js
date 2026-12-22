@@ -747,6 +747,12 @@
       }
       await moveBy(i, n);
       if (S.winner != null) return finishGame();
+      // one-time surprise after the first move (after it, so that "move back" is not lost at the start square)
+      if (S.jokes && S.jokes[i] != null) {
+        const kind = S.jokes[i]; delete S.jokes[i]; localStorage.setItem(LS_JOKES, "1"); saveGame();
+        await JOKES[kind](i);
+        if (S.winner != null) return finishGame();
+      }
       S.pending = true; saveGame(); // the card for this square is still owed (survives a page refresh)
       await sleep(LAND_PAUSE_MS); // let everyone see where the pawn landed before the card covers the board
       await playSquare(i);
@@ -1106,6 +1112,28 @@
     $("#startbtn").onclick = startGame;
     const rs = $("#resume"); if (rs) rs.onclick = () => resumeSaved(saved);
   }
+  const LS_JOKES = "behave2_jokes_used";
+  const JOKES = {
+    alex: async (i) => {
+      const a = await show(`<div class="cardhead" style="background:#8a6d3b">🎓 Special examination</div><p class="q"><b>${pname(i)}:</b> name all the books of the Bible, in German. Everyone else: judge.</p>`,
+        [{ label: "All correct", value: true, cls: "primary" }, { label: "Not quite", value: false }]);
+      let msg = a ? `<p>Remarkable. ${await applyMoves([{ i, n: 10 }])}</p>` : `<p>A worthy attempt. No movement.</p>`;
+      await ok(`<div class="cardhead" style="background:#8a6d3b">🎓 Special examination</div>${msg}`);
+      if (S.winner != null) return;
+      const b = await show(`<div class="cardhead" style="background:#8a6d3b">🎓 Special examination, part 2</div><p class="q"><b>${pname(i)}:</b> now name the books of the Torah, in Hebrew.</p>`,
+        [{ label: "Did it", value: true, cls: "primary" }, { label: "Couldn't", value: false }]);
+      msg = b ? `<p>The examiners are satisfied. No penalty.</p>` : `<p>${await applyMoves([{ i, n: -5 }])}</p>`;
+      await ok(`<div class="cardhead" style="background:#8a6d3b">🎓 Special examination, part 2</div>${msg}`);
+    },
+    tom: async (i) => {
+      await show(`<div class="cardhead" style="background:#c0392b">🎨 Quick question</div><p class="q"><b>${pname(i)}:</b> what is your favourite colour?</p>`,
+        ["Blue", "Green", "Red", "Purple", "Something else"].map((c) => ({ label: c, value: c })));
+      await ok(`<div class="cardhead" style="background:#c0392b">🎨 Quick question</div><p class="q">No. It's red.</p><p>${await applyMoves([{ i, n: -2 }])}</p>`);
+    },
+    judy: async (i) => {
+      await ok(`<div class="cardhead" style="background:#555">⛪ A word of correction</div><p class="q"><b>${pname(i)}</b>, as a pastor, you shouldn't be gambling. Lose two squares.</p><p>${await applyMoves([{ i, n: -2 }])}</p>`);
+    },
+  };
   function startGame() {
     const pls = settings.players.map((p, k) => ({
       name: p.name.trim() || `${t("playerName")} ${k + 1}`, pawn: p.pawn, color: PLAYER_COLORS[k], pos: 0,
@@ -1114,6 +1142,11 @@
     }));
     S = { players: pls, turn: 0, squares: buildSquares(settings.experiments, pls.length === 1), solo: pls.length === 1, spins: 0, startTime: Date.now(), drawn: [], kHistory: [], winner: null, answered: {},
       draft: { spins: {}, order: null, picks: [], done: false }, decks: null };
+    // Tom's one-time surprises (22 Dec 2026): in the next game with these names, on each one's first turn
+    if (!localStorage.getItem(LS_JOKES)) {
+      const jk = {}; pls.forEach((p, k) => { const n = p.name.trim().toLowerCase(); if (JOKES[n]) jk[k] = n; });
+      if (Object.keys(jk).length) S.jokes = jk;
+    }
     saveGame(); enterGame(); runDraft();
   }
   // ---------- deck draft ----------
