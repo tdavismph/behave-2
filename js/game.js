@@ -42,7 +42,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   function loadSettings() {
-    const d = { lang: "en", spelling: "UK", spicy: 0, mute: false, experiments: true, betting: true, shuffle: true, timeLimit: 45, countdown: false, countdownSecs: 45, homeDecks: false,
+    const d = { lang: "en", spelling: "UK", spicy: 0, mute: false, experiments: true, betting: true, shuffle: true, timeLimit: 45, countdown: false, countdownSecs: 45, homeDecks: false, readAloud: true, spinVoice: true,
       players: [{ name: "", pawn: "rat_coat" }, { name: "", pawn: "brain" }, { name: "", pawn: "bell" }, { name: "", pawn: "whoopee" }] };
     try { Object.assign(d, JSON.parse(localStorage.getItem(LS_SETTINGS) || "{}")); } catch (e) {}
     d.experiments = d.experiments === true ? 1 : (+d.experiments || 0); // 0 none, 1 some, 2 lots (older saves stored true/false)
@@ -360,7 +360,7 @@
         ${pl.marshmallow ? `<span class="badge">${t("waitingBadge")}</span>` : ""}
       </div>`).join("");
     $("#turnlabel").textContent = S.winner == null ? t("turnOf", { name: S.players[S.turn].name }) : "";
-    $("#spintext").textContent = t("tapToSpin");
+    if (!rec) $("#spintext").textContent = t("tapToSpin");
   }
   function setAnswered(i, v) { S.answered = S.answered || {}; S.answered[i] = v; renderPanel(); }
   function clearAnswered() { S.answered = {}; renderPanel(); }
@@ -382,11 +382,17 @@
     return new Promise((resolve) => {
       const m = $("#modal"), box = $("#modalbox");
       let closed = false;
-      const finish = async (v) => { if (closed) return; closed = true; m.classList.remove("open"); await flushMoves(); resolve(v); };
+      const finish = async (v) => { if (closed) return; closed = true; stopReading(); m.classList.remove("open"); await flushMoves(); resolve(v); };
       box.className = "modalbox " + (opts.cls || "");
       box.innerHTML = html + (buttons && buttons.length ? `<div class="btns ${opts.btnCls || ""}">` + buttons.map((b, k) =>
         `<button class="btn ${b.cls || ""}" data-k="${k}" ${b.style ? `style="${b.style}"` : ""}>${b.label}</button>`).join("") + "</div>" : "");
       m.classList.add("open");
+      if (opts.read && opts.read.length) {
+        const b = document.createElement("button"); b.className = "btn ghost small hear"; b.textContent = "🔊 " + t("readAgain");
+        b.addEventListener("click", () => readClips(opts.readAgain || opts.read));
+        box.insertBefore(b, box.querySelector(".btns"));
+        readClips(opts.read);
+      }
       box.querySelectorAll("[data-toggle]").forEach((el) => el.addEventListener("click", () => {
         const tgt = box.querySelector(el.dataset.toggle); tgt.classList.toggle("hidden");
       }));
@@ -412,7 +418,7 @@
         const iv = setInterval(() => {
           const now = Date.now();
           if (closed || !box.contains(cd)) { clearInterval(iv); return; }
-          if (!pausedAt) opts.clock.left -= now - last;
+          if (!pausedAt && !reading) opts.clock.left -= now - last;
           last = now; paint();
           if (opts.clock.left <= 0) { clearInterval(iv); if (opts.expire !== undefined) finish(opts.expire); }
         }, 200);
@@ -429,7 +435,7 @@
       if (opts.onOpen) opts.onOpen(box, finish);
     });
   }
-  const ok = (html, label) => show(html, [{ label: label || t("continue"), value: true, cls: "primary" }]);
+  const ok = (html, label, opts) => show(html, [{ label: label || t("continue"), value: true, cls: "primary" }], opts);
   // Permanent card number shown in the corner, so players can say "remove card 312".
   function cardNo(card) {
     if (!card || !card.id) return "";
@@ -593,6 +599,100 @@
   }
   // Winner music: a recorded trumpet fanfare (audio/win.mp3), played through the same audio context as the
   // other sounds so that it obeys the mute button. If the file has not loaded, the synthesised jingle plays.
+  // ---------- Card reading ----------
+  // Recorded clips (see js/voice.js) play through the same audio context as the other sounds, so they reach
+  // the TV when mirroring and obey the mute button. A clip is used only if it exists in the current language
+  // and was recorded from the card's current text.
+  const V = window.BehaveVoice, CLIP_CACHE = new Map();
+  let readRun = 0, readSrc = null, reading = false;
+  const readingOn = () => settings.readAloud && !settings.mute;
+  function clipRef(id, text) {
+    const m = (window.VOICE_CLIPS || {})[settings.lang], h = m && m[id];
+    return h && h === V.hash(text) ? [`audio/cards/${settings.lang}/${id}.mp3?v=${h}`] : [];
+  }
+  function fixedClip(id) { const f = V.FIXED[settings.lang]; return f && f[id] && settings.readAloud ? clipRef(id, f[id]) : []; }
+  const soloClip = (id) => (S.solo ? fixedClip(id) : []);
+  // the clips of a card: { q: question, o: options, a: answer }, each a list with one address, or empty
+  function cardClips(c) {
+    const out = { q: [], o: [], a: [] };
+    const base = settings.readAloud && allCards().find((x) => x.id === c.id);
+    if (!base) return out;
+    const tr = (window.CARD_TEXT && window.CARD_TEXT[settings.lang] && window.CARD_TEXT[settings.lang][c.id]) || {};
+    const texts = V.clips(Object.assign({}, base, tr), settings.lang);
+    Object.keys(texts).forEach((id) => { out[id.slice(-1)] = clipRef(id, texts[id]); });
+    if (readingOn()) ["q", "o", "a"].forEach((k) => out[k].forEach((u) => loadClip(u).catch(() => {}))); // fetch ahead
+    return out;
+  }
+  function loadClip(url) {
+    if (!CLIP_CACHE.has(url)) {
+      const p = fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then((d) => new Promise((done, no) => { const a = audio(); if (a) a.decodeAudioData(d, done, no); else no(new Error("no audio")); }));
+      p.catch(() => CLIP_CACHE.delete(url));
+      CLIP_CACHE.set(url, p);
+      if (CLIP_CACHE.size > 12) CLIP_CACHE.delete(CLIP_CACHE.keys().next().value);
+    }
+    return CLIP_CACHE.get(url);
+  }
+  function stopReading() { readRun++; reading = false; if (readSrc) { try { readSrc.stop(); } catch (e) {} readSrc = null; } }
+  async function readClips(urls) {
+    stopReading();
+    if (!readingOn() || !urls.length) return;
+    const run = readRun; reading = true;
+    try {
+      for (const u of urls) {
+        const buf = await loadClip(u), a = audio();
+        if (run !== readRun || !a) return;
+        await new Promise((done) => {
+          const src = a.createBufferSource(); src.buffer = buf; src.connect(a.destination); src.onended = done; src.start(); readSrc = src;
+        });
+        if (run !== readRun) return;
+        await sleep(350);
+        if (run !== readRun) return;
+      }
+    } catch (e) { /* missing file or no connection: the card can still be read on the screen */ }
+    finally { if (run === readRun) { reading = false; readSrc = null; } }
+  }
+
+  // ---------- Spoken "spin" ----------
+  // The microphone is open only while the spinner waits for a tap. Each wait listens for up to two minutes.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const LISTEN_MAX_MS = 120000;
+  let rec = null, micOff = false, micFails = 0, micNext = 0;
+  function setCapture(on) { try { if (navigator.audioSession) navigator.audioSession.type = on ? "play-and-record" : "playback"; } catch (e) {} }
+  function wantSpinWord() {
+    return !!(SR && settings.spinVoice && !micOff && S && S.winner == null && readySince && Date.now() - readySince < LISTEN_MAX_MS &&
+      !pausedAt && !document.hidden && !$("#modal").classList.contains("open") && !$("#game").classList.contains("hidden"));
+  }
+  function stopListening() {
+    if (!rec) return;
+    const r = rec; rec = null; r.onresult = r.onerror = r.onend = r.onstart = null;
+    try { r.abort(); } catch (e) {}
+    setCapture(false); $("#spintext").textContent = t("tapToSpin");
+  }
+  function syncListening() {
+    if (!wantSpinWord()) return stopListening();
+    if (rec || Date.now() < micNext) return;
+    const r = new SR(); rec = r;
+    r.lang = { en: settings.spelling === "US" ? "en-US" : "en-GB", es: "es-ES", de: "de-DE", ro: "ro-RO" }[settings.lang] || "en-GB";
+    r.interimResults = true; r.maxAlternatives = 4; r.continuous = false;
+    r.onstart = () => { if (rec === r) $("#spintext").textContent = "🎙 " + t("sayOrTap"); };
+    r.onresult = (e) => {
+      if (rec !== r) return;
+      micFails = 0;
+      for (const res of e.results) for (const alt of res) if (V.heardSpin(alt.transcript)) { stopListening(); takeTurn(); return; }
+    };
+    r.onerror = (e) => {
+      if (rec !== r) return;
+      if (/not-allowed|service-not-allowed|audio-capture|language-not-supported/.test(e.error)) micOff = true; // refused or unavailable: tapping still works
+      else if (e.error !== "no-speech" && e.error !== "aborted" && ++micFails >= 4) micOff = true;
+    };
+    r.onend = () => { if (rec !== r) return; rec = null; micNext = Date.now() + 300 + 1000 * micFails; setCapture(false); if (!wantSpinWord()) $("#spintext").textContent = t("tapToSpin"); setTimeout(syncListening, 350 + 1000 * micFails); };
+    setCapture(true);
+    try { r.start(); } catch (e) { stopListening(); micNext = Date.now() + 2000; }
+  }
+  setInterval(syncListening, 1000);
+  document.addEventListener("visibilitychange", () => { syncListening(); if (document.hidden) stopReading(); });
+
   let winBuf = null, winLoading = false;
   function loadWin() {
     const a = audio(); if (!a || winBuf || winLoading) return;
@@ -616,7 +716,7 @@
   }
   function sndBang(at) { tone(140, at, 0.35, "sine", 0.25, 40); tone(2400, at + 0.05, 0.25, "square", 0.02, 600); }
   function muteLabel() { const b = $("#mutebtn"); if (b) { b.textContent = settings.mute ? "🔇" : "🔊"; b.setAttribute("aria-label", t(settings.mute ? "soundOff" : "soundOn")); b.title = t(settings.mute ? "soundOff" : "soundOn"); } }
-  function toggleMute() { settings.mute = !settings.mute; saveSettings(); if (settings.mute && actx) actx.suspend(); muteLabel(); const o = $("#optSound"); if (o) o.checked = !settings.mute; if (!settings.mute) sndTick(); }
+  function toggleMute() { settings.mute = !settings.mute; saveSettings(); if (settings.mute) { stopReading(); if (actx) actx.suspend(); } muteLabel(); const o = $("#optSound"); if (o) o.checked = !settings.mute; if (!settings.mute) sndTick(); }
 
   function fireworks(ms) {
     const old = document.getElementById("fireworks"); if (old) old.remove();
@@ -707,6 +807,7 @@
     $("#spinner").classList.toggle("ready", r);
     readySince = r ? Date.now() : 0; nagStage = -1;
     const el = $("#nag"); if (el) { el.textContent = ""; el.classList.remove("fadein"); }
+    syncListening();
   }
   // Reminders under the clock when nobody spins: 10 s, 20 s, 40 s, 60 s, then "zzz" growing by one z a second from 90 s.
   const NAG_AT = [10, 20, 40, 60, 90];
@@ -808,6 +909,7 @@
     const c = drawCard("K");
     if (!c) return;
     const head = header("K", c.spice ? "🌶".repeat(c.spice) : "", c) + cardImg(c) + `${qText(c, i)}`;
+    const v = cardClips(c);
     let bet = 0;
     const clock = newClock();
     if (settings.betting) {
@@ -815,12 +917,13 @@
       const intro = S.betExplained ? "" : `<div class="explain">${t("betIntro")}</div>`;
       S.betExplained = true;
       const r = await show(head + intro + `<p class="note">${t("betPrompt")}<br>${t("betRule")}</p>`,
-        [1, 2, 3].map((b) => ({ label: t("betN", { n: b }), value: b })), { clock, expire: "late" });
+        [1, 2, 3].map((b) => ({ label: t("betN", { n: b }), value: b })), { clock, expire: "late", read: v.q });
       bet = r === "late" ? 1 : r; // out of time before betting counts as the smallest bet
     }
-    const order = shuffle(c.opts.map((o, k) => k));
+    // a recorded card shows its options in the order in which the recording reads them
+    const order = v.o.length ? V.order(c.id, c.opts.length) : shuffle(c.opts.map((o, k) => k));
     const late = () => clock && clock.left <= 0;
-    const pick = late() ? -1 : await show(head, order.map((k) => ({ label: esc(c.opts[k]), value: k, cls: "opt" })), { btnCls: "col", clock, expire: -1 });
+    const pick = late() ? -1 : await show(head, order.map((k) => ({ label: esc(c.opts[k]), value: k, cls: "opt" })), { btnCls: "col", clock, expire: -1, read: settings.betting ? v.o : v.q.concat(v.o), readAgain: v.q.concat(v.o) });
     const right = pick === c.a;
     const n = settings.betting ? (right ? 1 + bet : -bet) : (right ? 2 : 0);
     const pl = S.players[i];
@@ -831,7 +934,8 @@
     const summary = await applyMoves([{ i, n }]);
     await ok(header("K", "", c) + `${qText(c, i)}
       <p class="verdict ${right ? "good" : "bad"}">${right ? t("correct") : (pick === -1 ? t("timesUp") + " " : "") + t("wrong")} ${t("answerWas", { a: esc(c.opts[c.a]) })}</p>
-      <p>${esc(c.exp || "")}</p>${c.src ? `<p class="src">${t("source")}: ${srcHtml(c.src)}</p>` : ""}<p class="moves">${summary}</p>`);
+      <p>${esc(c.exp || "")}</p>${c.src ? `<p class="src">${t("source")}: ${srcHtml(c.src)}</p>` : ""}<p class="moves">${summary}</p>`, null,
+      { read: v.a.length ? fixedClip(right ? "ui-right" : pick === -1 ? "ui-late" : "ui-wrong").concat(v.a) : [], readAgain: v.a });
   }
 
   // ---------- Know Your Friends ----------
@@ -912,7 +1016,7 @@
     if (!c) return;
     const back = c.back || 2;
     const body = header("X", "", c) + cardImg(c) + `${qText(c)}<p class="verdict bad">${t("moveBack", { name: pname(i), n: back })}</p>` + researchBlock(c.research, c.src);
-    const r = await show(body, [{ label: t("accept"), value: "accept", cls: "primary" }].concat(S.solo ? [] : [{ label: t("confess"), value: "confess" }]));
+    const r = await show(body, [{ label: t("accept"), value: "accept", cls: "primary" }].concat(S.solo ? [] : [{ label: t("confess"), value: "confess" }]), { read: S.solo ? cardClips(c).q : [] });
     let n = back;
     if (r === "confess") {
       const v = await show(header("X") + `<p>${t("confessVote")}</p>`, [{ label: t("approved"), value: true, cls: "primary" }, { label: t("rejected"), value: false }]);
@@ -975,16 +1079,16 @@
       await ok(header("E", t("byTitle")) + `<p class="verdict">${msg}</p><p class="moves">${summary}</p>` + researchBlock(t("byResearch")));
     } else if (kind === "helpless") {
       S.players[i].stuck = true; renderPanel();
-      await ok(header("E", t("lhTitle")) + `<p>${t(S.solo ? "lhTextSolo" : "lhText", { name })}</p>` + researchBlock(t("lhResearch")));
+      await ok(header("E", t("lhTitle")) + `<p>${t(S.solo ? "lhTextSolo" : "lhText", { name })}</p>` + researchBlock(t("lhResearch")), null, { read: soloClip("e-helpless") });
     } else if (kind === "replication") {
       const hits = S.kHistory.filter((h) => h.right.length);
-      if (!hits.length) { await ok(header("E", t("rcTitle")) + `<p>${t("rcText")}</p><p>${t("rcNone")}</p>` + researchBlock(t("rcResearch"))); return; }
+      if (!hits.length) { await ok(header("E", t("rcTitle")) + `<p>${t("rcText")}</p><p>${t("rcNone")}</p>` + researchBlock(t("rcResearch")), null, { read: soloClip("e-replication") }); return; }
       const h = hits[rand(hits.length)];
       const summary = await applyMoves(h.right.map((k) => ({ i: k, n: -1 })));
       h.right = [];
-      await ok(header("E", t("rcTitle")) + `<p>${t("rcText")}</p><p>${t("rcCard", { q: esc(h.q), names: "" })}</p><p class="moves">${summary}</p>` + researchBlock(t("rcResearch")));
+      await ok(header("E", t("rcTitle")) + `<p>${t("rcText")}</p><p>${t("rcCard", { q: esc(h.q), names: "" })}</p><p class="moves">${summary}</p>` + researchBlock(t("rcResearch")), null, { read: soloClip("e-replication") });
     } else {
-      await ok(header("E", t("plTitle")) + `<p class="placebo">✨💊✨</p><p>${t("plText")}</p>` + researchBlock(t("plResearch")));
+      await ok(header("E", t("plTitle")) + `<p class="placebo">✨💊✨</p><p>${t("plText")}</p>` + researchBlock(t("plResearch")), null, { read: soloClip("e-placebo") });
     }
   }
 
@@ -1070,6 +1174,8 @@
           <label>${t("timeLimit")} <input type="number" id="optTime" min="0" max="240" value="${settings.timeLimit}">${info("infoTime")}</label>
           <label class="chk"><input type="checkbox" id="optCd" ${settings.countdown ? "checked" : ""}> ${t("countdown")} <input type="number" id="optCdSecs" min="5" max="300" value="${settings.countdownSecs}"> ${t("countdownSecs")}${info("infoCountdown")}</label>
           <label class="chk"><input type="checkbox" id="optSound" ${settings.mute ? "" : "checked"}> ${t("sounds")}${info("infoSounds")}</label>
+          <label class="chk"><input type="checkbox" id="optRead" ${settings.readAloud ? "checked" : ""}> ${t("readAloud")}${info("infoReadAloud")}</label>
+          ${SR ? `<label class="chk"><input type="checkbox" id="optSpinV" ${settings.spinVoice ? "checked" : ""}> ${t("spinVoice")}${info("infoSpinVoice")}</label>` : ""}
           <label class="chk"><input type="checkbox" id="optHome" ${settings.homeDecks ? "checked" : ""}> ${t("homeDecks")}${info("infoHomeDecks")}</label>
           <button class="btn ghost small" id="resetDeck">${t("resetDeck")}</button>${info("infoReset")}
         </section>
@@ -1110,6 +1216,8 @@
     $("#optShuf").onchange = (e) => { settings.shuffle = e.target.checked; saveSettings(); };
     $("#optTime").onchange = (e) => { settings.timeLimit = Math.max(0, +e.target.value || 0); saveSettings(); };
     $("#optSound").onchange = (e) => { if (settings.mute === e.target.checked) toggleMute(); };
+    $("#optRead").onchange = (e) => { settings.readAloud = e.target.checked; saveSettings(); };
+    const sv = $("#optSpinV"); if (sv) sv.onchange = (e) => { settings.spinVoice = e.target.checked; micOff = false; saveSettings(); };
     $("#optCd").onchange = (e) => { settings.countdown = e.target.checked; saveSettings(); };
     $("#optCdSecs").onchange = (e) => { settings.countdownSecs = Math.min(300, Math.max(5, +e.target.value || 45)); e.target.value = settings.countdownSecs; saveSettings(); };
     $("#optHome").onchange = (e) => { settings.homeDecks = e.target.checked; saveSettings(); };
@@ -1235,13 +1343,13 @@
   let pausedAt = 0;
   async function pauseGame() {
     if (!S || pausedAt) return;
-    pausedAt = Date.now(); saveGame();
+    pausedAt = Date.now(); saveGame(); stopReading(); syncListening();
     await overlay(`<h2>⏸ ${t("paused")}</h2><p>${t("pausedText")}</p>`, [{ label: t("resumeGame"), value: 1, cls: "primary big" }]);
     S.pausedMs = (S.pausedMs || 0) + (Date.now() - pausedAt); if (readySince) readySince += Date.now() - pausedAt; pausedAt = 0; saveGame(); tickTimer();
   }
   async function quitGame() {
     if (!S || pausedAt) return;
-    pausedAt = Date.now(); // the clock also stops while the question is on screen
+    stopReading(); pausedAt = Date.now(); syncListening(); // the clock also stops while the question is on screen
     const r = await overlay(`<h2>${t("confirmQuit")}</h2><p>${t("quitText")}</p>`,
       [{ label: t("quitYes"), value: "end" }, { label: t("quitNo"), value: "stay", cls: "primary" }]);
     if (r === "end") { localStorage.removeItem(LS_GAME); S = null; location.reload(); return; }
