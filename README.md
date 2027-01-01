@@ -9,6 +9,7 @@ Open `index.html` in a browser, or publish the repository with GitHub Pages.
 - `js/i18n.js`: interface text in each language
 - `js/regions.js`: map regions
 - `cards/en.js`: all cards in English; `cards/es.js`, `de.js`, `ro.js`: translations by card id
+- `js/voice.js`, `js/voice-manifest.js`, `audio/cards/`: recorded card reading and the spoken "spin"; `tools/voice-clips.js` lists clips still to record (also after a card is reworded)
 - `images/cards/`, `images/pawns/`: pictures
 
 ## Card writing rule: gendered language
