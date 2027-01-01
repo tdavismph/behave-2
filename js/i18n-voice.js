@@ -2,7 +2,7 @@
 (function () {
   const add = {
     en: { readAloud: "Read cards aloud", readAgain: "Read again", sayOrTap: "Say \"spin\" or tap", spinVoice: "Say \"spin\" to spin the dial",
-      infoReadAloud: "A recorded voice reads the Knowledge cards: the question, the options and the answer. In a one-player game it also reads the Faux Pas and experiment cards. With two or more players, you read those cards yourselves. Recordings are in English only for now.",
+      infoReadAloud: "A recorded voice reads the Knowledge cards: the question, the options and the answer. In a one-player game it also reads the Faux Pas and experiment cards. With two or more players, you read those cards yourselves. Recordings are in English only, and some decks are not recorded. Off unless you tick it.",
       infoSpinVoice: "While the game waits for a spin, it listens for the word \"spin\". Your browser will ask to use the microphone, and may send the sound to its own speech service (Apple or Google). It does not listen at any other time. Tapping the spinner always works." },
     es: { readAloud: "Leer las cartas en voz alta", readAgain: "Leer otra vez", sayOrTap: "Di «gira» o toca", spinVoice: "Decir «gira» para girar la ruleta",
       infoReadAloud: "Una voz grabada lee las cartas de Conocimiento. Por ahora las grabaciones solo están en inglés.",
